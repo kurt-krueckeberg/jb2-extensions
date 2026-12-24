@@ -17,8 +17,8 @@ const NBSP = '\u00a0';
 
 // The table's look on the website is set here, so no book needs to change its stylesheet.
 const TABLE_STYLE = { margin: '0', width: 'auto', fontSize: '1em', lineHeight: 'inherit' };
-const MARGIN_STYLE = { padding: '0 1em 0 0', whiteSpace: 'nowrap' };
-const TEXT_STYLE = { padding: '0' };
+const MARGIN_STYLE = { padding: '0 1em 0 0', whiteSpace: 'nowrap', verticalAlign: 'top' };
+const TEXT_STYLE = { padding: '0', verticalAlign: 'top' };
 
 // The PDF gets the same layout, written directly in Typst. The lines are passed as
 // strings, so Typst doesn't read "38." or "-" at the start of one as a list.
@@ -44,10 +44,25 @@ function splitLine(line) {
   return [match[1], match[2]];
 }
 
-const cell = (value, style) => ({
+// A table row for each entry, not for each line: margin texts on consecutive lines, such
+// as "38)" and "Pr.", share a cell. So where a narrow screen wraps the first line of the
+// text, "Pr." still comes right under "38)". The next line that has a margin text after
+// one that has none starts a new row, which keeps that margin text beside its line.
+function groupRows(rows) {
+  const groups = [];
+  rows.forEach(([margin, text], i) => {
+    if (i === 0 || (margin && !rows[i - 1][0])) groups.push({ margins: [], texts: [] });
+    const group = groups[groups.length - 1];
+    if (margin) group.margins.push(margin);
+    group.texts.push(text);
+  });
+  return groups;
+}
+
+const cell = (lines, style) => ({
   type: 'tableCell',
   style,
-  children: value ? [{ type: 'text', value }] : [],
+  children: lines.flatMap((value, i) => [...(i ? [{ type: 'break' }] : []), { type: 'text', value }]),
 });
 
 const recordDirective = {
@@ -66,9 +81,9 @@ const recordDirective = {
       type: 'table',
       class: 'record',
       style: TABLE_STYLE,
-      children: rows.map(([margin, text]) => ({
+      children: groupRows(rows).map(({ margins, texts }) => ({
         type: 'tableRow',
-        children: [cell(margin, MARGIN_STYLE), cell(text, TEXT_STYLE)],
+        children: [cell(margins, MARGIN_STYLE), cell(texts, TEXT_STYLE)],
       })),
     };
     return [
