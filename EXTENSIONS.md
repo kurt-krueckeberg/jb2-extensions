@@ -105,6 +105,8 @@ Bleecke u. Jobst Heinr. Adolph Volckening.
 - Each line you type is a line on the page. No backslashes are needed.
 - To put something in the left margin, such as `38)` or `Pr.`, start the line with it and type two or more spaces after
   it. It can be up to 20 characters long. All other text lines up to the right of the margin.
+- On a phone, long lines wrap, but margin entries typed on consecutive lines, such as `38)` and `Pr.`, stay directly
+  under each other.
 - To keep a line out of the margin even though it has a wide gap in it, start the line with a space.
 - The text is shown exactly as typed, so Markdown such as `*italics*` or links isn't read inside it.
 
